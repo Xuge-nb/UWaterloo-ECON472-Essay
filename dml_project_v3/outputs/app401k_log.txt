@@ -1,0 +1,21 @@
+Loaded 9,915 households; 37.1% eligible; mean net_tfa $18,052
+[Parallel(n_jobs=-1)]: Using backend LokyBackend with 2 concurrent workers.
+[Parallel(n_jobs=-1)]: Done  14 tasks      | elapsed:    2.9s
+[Parallel(n_jobs=-1)]: Done  40 out of  40 | elapsed: 12.9min finished
+Traceback (most recent call last):
+  File "/home/claude/dml_project/application_401k.py", line 248, in <module>
+    summ = summarise(raw)
+  File "/home/claude/dml_project/application_401k.py", line 179, in summarise
+    row[f"alpha_{k}_counts"] = json.dumps(dict(pd.Series(vals).value_counts().sort_index()))
+                               ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/json/__init__.py", line 235, in dumps
+    return _default_encoder.encode(obj)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/json/encoder.py", line 202, in encode
+    chunks = self.iterencode(o, _one_shot=True)
+  File "/usr/local/lib/python3.13/json/encoder.py", line 263, in iterencode
+    return _iterencode(o, 0)
+  File "/usr/local/lib/python3.13/json/encoder.py", line 182, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+                    f'is not JSON serializable')
+TypeError: Object of type int64 is not JSON serializable

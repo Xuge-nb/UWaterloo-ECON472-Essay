@@ -1,0 +1,21 @@
+Loaded 9,915 households; 37.1% eligible; mean net_tfa $18,052
+[Parallel(n_jobs=-1)]: Using backend LokyBackend with 2 concurrent workers.
+[Parallel(n_jobs=-1)]: Done  14 tasks      | elapsed:    2.0s
+[Parallel(n_jobs=-1)]: Done  40 out of  40 | elapsed: 10.5min finished
+learner  splits    theta       se    ci_lo     ci_hi  theta_min  theta_max  theta_sd_splits  se_median_raw  r2_l  r2_m    rmse_l  rmse_m  minutes_total                                  alpha_l_counts                          alpha_m_counts
+ linear      10 5888.843 1529.920 2890.255  8887.430   5824.139   6061.543           63.590       1529.593 0.226 0.139 55879.932   0.448          0.013                                             NaN                                     NaN
+ spline      10 9002.407 1294.305 6465.617 11539.197   8821.042   9242.652          120.185       1290.882 0.264 0.157 54496.274   0.444          0.044                                             NaN                                     NaN
+     nn      10 9122.458 1328.144 6519.343 11725.573   8840.175   9556.733          199.450       1319.640 0.276 0.158 54061.164   0.443         10.925                     {"1": 18, "3": 29, "10": 3}                       {"1": 41, "3": 9}
+nn_wide      10 9053.982 1331.876 6443.553 11664.411   8641.998   9364.795          226.074       1325.872 0.275 0.156 54078.403   0.444         20.548 {"0.1": 1, "0.3": 2, "1": 16, "3": 28, "10": 3} {"0.1": 12, "0.3": 14, "1": 20, "3": 4}
+
+Sample: 9,915 households; 37.1% eligible.
+
+| Learner | theta (US$) | SE | 95% CI | Range across splits | Out-of-fold R2, Y | Out-of-fold R2, D |
+| --- | --- | --- | --- | --- | --- | --- |
+| Linear regression | 5,889 | 1,530 | [2,890, 8,887] | 5,824 to 6,062 | 0.226 | 0.139 |
+| Additive spline | 9,002 | 1,294 | [6,466, 11,539] | 8,821 to 9,243 | 0.264 | 0.157 |
+| ReLU network | 9,122 | 1,328 | [6,519, 11,726] | 8,840 to 9,557 | 0.276 | 0.158 |
+| ReLU network, alpha grid 0.1 to 1000 | 9,054 | 1,332 | [6,444, 11,664] | 8,642 to 9,365 | 0.275 | 0.156 |
+
+diff_means: 19,559 (HC1 SE 1,413)
+ols_linear_controls: 5,896 (HC1 SE 1,524)

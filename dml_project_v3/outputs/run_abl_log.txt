@@ -1,0 +1,5 @@
+ablation_B_n500_p10_nn32_nocf_r1-50.csv      74s
+ablation_B_n500_p10_nn16_cf_r1-50.csv     420s
+ablation_B_n2000_p10_nn32_nocf_r1-50.csv     175s
+ablation_B_n2000_p10_nn16_cf_r1-50.csv     817s
+all blocks done

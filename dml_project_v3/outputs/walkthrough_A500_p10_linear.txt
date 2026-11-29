@@ -1,0 +1,110 @@
+
+==============================================================================
+Step 0  Simulate: DGP A, n=500, p=10, learner=linear, replication 1 (seed 1575613034)
+==============================================================================
+First 5 observations (only X1..X4 enter m0, g0):
+      X1     X2     X3     X4     m0     g0     l0      V      U      D      Y
+0 -1.118 -1.287 -2.170 -1.177 -0.994 -1.905 -2.401 -0.942  1.291 -1.936 -1.581
+1  0.543  1.403  1.514  0.083  0.895  1.782  2.230  0.168  1.046  1.064  3.360
+2  0.554  0.492 -0.963  0.913 -0.023 -0.118 -0.130 -0.470  0.008 -0.493 -0.357
+3 -0.545  1.132  0.508  0.605  0.046  0.038  0.061  0.013 -1.778  0.059 -1.710
+4 -0.562 -0.437  0.117  1.025 -0.285 -0.647 -0.790  0.158 -0.528 -0.128 -1.240
+
+Checks: D = m0 + V -> True;  Y = theta0*D + g0 + U -> True;  l0 = theta0*m0 + g0 -> True
+
+==============================================================================
+Step 1  Five folds (run_one: KFold(5, shuffle=True, random_state=seed))
+==============================================================================
+  fold 1: train 400 obs, predict 100 obs; first held-out ids [ 6 12 15 17 18]
+  fold 2: train 400 obs, predict 100 obs; first held-out ids [ 0  4  8  9 10]
+  fold 3: train 400 obs, predict 100 obs; first held-out ids [ 1  2  5  7 22]
+  fold 4: train 400 obs, predict 100 obs; first held-out ids [ 3 11 16 20 24]
+  fold 5: train 400 obs, predict 100 obs; first held-out ids [13 14 25 30 35]
+
+==============================================================================
+Step 2  Cross-fitted nuisance predictions (fit on 4 folds, predict the 5th)
+==============================================================================
+  m_hat predicts D from X  (target of m0),  l_hat predicts Y from X  (target of l0 = E[Y|X])
+      m0  m_hat     l0  l_hat
+0 -0.994 -0.836 -2.401 -2.376
+1  0.895  0.532  2.230  1.218
+2 -0.023  0.474 -0.130  0.381
+3  0.046  0.203  0.061 -0.074
+4 -0.285  0.169 -0.790 -0.246
+
+==============================================================================
+Step 3  Residuals  D~ = D - m_hat(X),  Y~ = Y - l_hat(X)
+==============================================================================
+       D  m_hat     D~      Y  l_hat     Y~
+0 -1.936 -0.836 -1.100 -1.581 -2.376  0.795
+1  1.064  0.532  0.532  3.360  1.218  2.141
+2 -0.493  0.474 -0.967 -0.357  0.381 -0.738
+3  0.059  0.203 -0.144 -1.710 -0.074 -1.636
+4 -0.128  0.169 -0.296 -1.240 -0.246 -0.993
+
+==============================================================================
+Step 4  Solve the orthogonal score  E_n[psi] = 0,  psi = (Y~ - theta D~) D~
+==============================================================================
+  psi is linear in theta:  psi = psi_a*theta + psi_b  with  psi_a = -D~^2,  psi_b = Y~*D~
+  sum D~Y~ = 432.6400,  sum D~^2 = 584.8654
+  theta_hat = sum D~Y~ / sum D~^2 = 0.739726
+  J_hat = mean(D~^2) = 1.169731
+  mean(psi_i at theta_hat) = -7.99e-17   (zero by construction)
+  sigma^2 = mean(psi_i^2) / J^2 = 3.030501 / 1.368270 = 2.214841
+  SE = sqrt(sigma^2 / n) = sqrt(2.214841 / 500) = 0.066556
+  95% CI = theta_hat +/- 1.96 SE = [0.6093, 0.8702]  -> covers 0.5? False
+
+  DoubleML: theta = 0.739726, SE = 0.066556   (difference from hand calculation: 1.1e-16, 1.4e-17)
+  DoubleML predictions equal ours: m True, l True
+
+==============================================================================
+Step 5  Neyman orthogonality on this sample: E_n psi(theta0; eta0 + r*Delta), Delta = eta_hat - eta0
+==============================================================================
+   r     E_n psi_orth   E_n psi_naive
+  -1.0   +0.251195     -0.367117
+  -0.5   +0.022695     -0.208749
+  +0.0   -0.048602     -0.050380
+  +0.5   +0.037304     +0.107989
+  +1.0   +0.280415     +0.266358
+
+  derivative at r=0 (finite difference):  orthogonal +0.01461   naive +0.31674
+  Theory: orthogonal  d/dr = -E[U dm] - E[V (dl - theta0 dm)]  -> 0 in the population (here +0.01461, sample noise of order n^-1/2)
+          naive       d/dr = -E[dg * D]   ->  -E[dg * m0] != 0   (here +0.31674)
+  Curvature term of the orthogonal score: E_n[dm (dl - theta0 dm)] = +0.314407
+
+==============================================================================
+Step 6  Exact decomposition (run_simulation.score_decomposition)
+==============================================================================
+  D~ = V + a,   Y~ - theta0 D~ = U + (b - theta0 a)   ->   theta_hat - theta0 = E_n[D~ (Y~ - theta0 D~)] / J
+  check D~ = V + a: True;  check Y~ - theta0 D~ = U + b - theta0 a: True
+
+  E_n[V U]          = -0.048602   -> oracle term       = -0.041550
+  E_n[a U]          = +0.003777
+  E_n[V (b-th0 a)]  = +0.010832   -> cross terms       = +0.012490
+  E_n[a (b-th0 a)]  = +0.314407   -> second-order term = +0.268786
+
+  sum of the three terms = +0.239726
+  theta_hat - theta0     = +0.239726     difference 1.4e-16
+  Cauchy-Schwarz bound ||a|| ||b - th0 a|| / J = 0.4404 x 0.8085 / 1.1697 = 0.304422  >= |second-order| = 0.268786
+  corr(a, b - th0 a) = +0.882   (alignment of the two errors)
+
+==============================================================================
+Step 7  Test-sample errors and the remainder proxy (eq. 6)
+==============================================================================
+  e_m = ||m_hat - m0|| on 20,000 test points (5 fold models pooled) = 0.4271
+  e_l = ||l_hat - l0||                                           = 0.9723
+  R_nuis = sqrt(n) e_m (e_m + e_l) = sqrt(500) x 0.4271 x 1.3994 = 13.365
+
+  run_one() gives: theta 0.739726, se 0.066556, second_order +0.268786, err_m 0.4271, err_l 0.9723, R_nuis 13.365
+  stored in outputs/main_raw.csv: theta 0.739726, se 0.066556, second_order +0.268786
+
+==============================================================================
+Step 8  Across the replications of this cell (summarize.py)
+==============================================================================
+  R = 50 replications
+  bias = mean(theta_hat) - 0.5           = +0.2619
+  mean second-order term b2              = +0.2578   (bias and b2 nearly equal)
+  sd(theta_hat) = 0.0522,  mean SE = 0.0600,  SE/sd = 1.15
+  standardised bias b2 / sd              = +4.94
+  coverage observed                      = 0.00
+  coverage predicted  Phi((1.96 SE - b2)/sd) - Phi((-1.96 SE - b2)/sd) = 0.00
